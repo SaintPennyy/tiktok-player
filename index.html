@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Lecteur TikTok</title>
+<style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}iframe{width:100%;height:100%;border:0}</style>
+<script>
+// Affiche le lecteur officiel TikTok et relaie ses messages avec l'overlay local.
+const PARENT='http://localhost:3000';
+const v=new URLSearchParams(location.search).get('v')||'';
+if(/^\d+$/.test(v)){
+const f=document.createElement('iframe');
+f.allow='autoplay; encrypted-media';
+f.src=`https://www.tiktok.com/player/v1/${v}?autoplay=1&controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&music_info=0&description=0&rel=0`;
+addEventListener('message',e=>{
+if(e.source===f.contentWindow) parent.postMessage(e.data,PARENT);
+else if(e.source===parent&&e.origin===PARENT) f.contentWindow.postMessage(e.data,'*');
+});
+document.documentElement.append(f);
+}
+</script>
