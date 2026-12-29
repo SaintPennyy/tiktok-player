@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>Lecteur Shorts</title>
+<style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}iframe{width:100%;height:100%;border:0}</style>
+<div id="p"></div>
+<script>
+// Lecteur officiel YouTube : ses événements sont traduits pour l'overlay local.
+const PARENT='http://localhost:3000';
+const v=new URLSearchParams(location.search).get('v')||'';
+const say=(type,value)=>parent.postMessage({'x-tiktok-player':true,type,value},PARENT);
+let pl,ready=false;
+function onYouTubeIframeAPIReady(){
+  if(!/^[\w-]{11}$/.test(v)) return;
+  pl=new YT.Player('p',{videoId:v,width:'100%',height:'100%',
+    playerVars:{autoplay:1,controls:0,rel:0,playsinline:1,disablekb:1,iv_load_policy:3},
+    events:{
+      onReady:()=>{ready=true;say('onPlayerReady');},
+      onStateChange:e=>say('onStateChange',e.data),
+      onError:e=>say('onPlayerError',{errorCode:e.data}),
+      onAutoplayBlocked:()=>say('onPlayerError',{errorCode:3002})
+    }});
+}
+addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==PARENT||!ready) return;
+  const {type,value}=e.data||{};
+  if(type==='play') pl.playVideo();
+  if(type==='pause') pl.pauseVideo();
+  if(type==='mute') pl.mute();
+  if(type==='unMute') pl.unMute();
+  if(type==='seekTo') pl.seekTo(value,true);
+});
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
